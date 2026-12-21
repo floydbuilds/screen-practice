@@ -24,6 +24,7 @@ Catches, misses and false alarms are counted by my mentor. Catch bars apply to S
 | Manual fixes | No more than 3 by the teammate on Screen B |
 
 Misses are the other side of catches: no more than 20% of planted copy problems and no more than 30% of planted accessibility problems may be missed.
+
 Each bar is judged on its own, with no averaging.
 
 ## What would make me say the workflow is not ready for teammates

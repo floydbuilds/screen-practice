@@ -10,7 +10,7 @@ Claude does not mark or score any result. My mentor scores every run against sea
 
 ## Measures and pass bars
 
-Catches, misses and false alarms are counted by my mentor. Catch bars apply to Screen A, to my own hand review of Screen B, and to the teammate's run of Screen B. Accessibility catches include my hand tests (keyboard, screen reader, 200% zoom).
+Catches, misses and false alarms are counted by my mentor. Catch bars apply to Screen A, to my own hand review of Screen B, and to the teammate's run of Screen B. On Screen A, accessibility catches include my hand tests (keyboard, screen reader, 200% zoom). Hand tests are not counted for Screen B or for the teammate's run.
 
 | Measure | Pass bar |
 |---|---|
@@ -23,6 +23,7 @@ Catches, misses and false alarms are counted by my mentor. Catch bars apply to S
 | Teammate questions | No more than 3 on Screen B (any question I answer is counted) |
 | Manual fixes | No more than 3 by the teammate on Screen B |
 
+Misses are the other side of catches: no more than 20% of planted copy problems and no more than 30% of planted accessibility problems may be missed.
 Each bar is judged on its own, with no averaging.
 
 ## What would make me say the workflow is not ready for teammates

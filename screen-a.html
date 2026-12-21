@@ -1,0 +1,152 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notifications</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600&display=swap">
+<style>
+  /* Colors sampled from the screenshot (see guess-list.md) */
+  :root {
+    --page-bg: #f7faf8;
+    --surface: #ffffff;
+    --border: #dce5e1;
+    --text-primary: #12231f;
+    --text-secondary: #53635f;
+    --text-muted: #8b9894;
+    --brand: #0b6b5e;
+    --soft-bg: #eef4f1;
+    --success-bg: #dcf3ea;
+    --info-bg: #e4f3fa;
+    --info-stroke: #1e6f8f;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #e9eeec; font-family: "Urbanist", "Segoe UI", Roboto, Arial, sans-serif; color: var(--text-primary); }
+
+  /* Design width 390 x 844 CSS px (screenshot is 780 x 1688 = 2x) */
+  .phone { position: relative; width: 390px; height: 844px; margin: 0; background: var(--page-bg);
+           border: 1px solid var(--border); border-radius: 44px; overflow: hidden; }
+
+  .status { position: absolute; top: 0; left: 0; right: 0; height: 44px; background: var(--surface); }
+  .status .time { position: absolute; left: 30px; top: 10px; font-size: 18px; font-weight: 700; }
+  .status .icons { position: absolute; right: 18px; top: 14px; display: flex; gap: 6px; align-items: center; }
+
+  .header { position: absolute; top: 44px; left: 0; right: 0; height: 56px; background: var(--surface);
+            border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 16px; }
+  .header .back { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border: 0; background: none; margin-left: 0; }
+  .header h1 { font-size: 20px; font-weight: 600; margin-left: 8px; flex: 1; }
+  .mark-all { height: 32px; width: 103px; padding: 0; margin-right: 4px; border: 0; border-radius: 16px; background: var(--soft-bg);
+              color: var(--brand); font-weight: 500; font-size: 14px; line-height: 32px; font-family: inherit; }
+
+  .chips { position: absolute; top: 115px; left: 15px; display: flex; gap: 8px; }
+  .chip { height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid var(--border); background: var(--surface);
+          font: 400 14.6px/42px "Urbanist", "Segoe UI", Roboto, Arial, sans-serif; color: var(--text-primary); }
+  .chip.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .chip { text-align: center; padding: 0; }
+  .chip:nth-child(1) { width: 90px; } .chip:nth-child(2) { width: 74px; } .chip:nth-child(3) { width: 74px; } .chip:nth-child(4) { width: 75px; }
+
+  .list { position: absolute; top: 179px; left: 15px; right: 15px; }
+  .section { font-size: 12.5px; font-weight: 600; letter-spacing: 0.7px; text-transform: uppercase; color: var(--text-muted); height: 20px; line-height: 20px; }
+  .card { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+          padding: 12px 13px 13px 60px; margin-bottom: 12px; }
+  .card.new { border-color: var(--success-bg); }
+  .card .ico { position: absolute; left: 12px; top: 13px; width: 36px; height: 36px; border-radius: 18px; background: var(--soft-bg);
+               display: flex; align-items: center; justify-content: center; }
+  .card .ico.success { background: var(--success-bg); }
+  .card .ico.info { background: var(--info-bg); }
+  .card .row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .card h2 { font-size: 15px; font-weight: 600; line-height: 18px; padding-top: 2px; }
+  .card .meta { display: flex; align-items: center; gap: 8px; flex: none; font-size: 12px; color: var(--text-muted); line-height: 20px; }
+  .card .dot { width: 8px; height: 8px; border-radius: 4px; background: var(--brand); }
+  .card p { font-size: 14px; line-height: 20px; color: var(--text-secondary); margin-top: 3px; }
+
+  .nav { position: absolute; left: 0; right: 0; bottom: 0; height: 111px; background: var(--surface); border-top: 1px solid var(--border); }
+  .nav .item { position: absolute; top: 8px; width: 74px; height: 66px; border-radius: 16px; text-align: center; font-size: 12px; color: var(--text-secondary); padding-top: 9px; }
+  .nav .item svg { display: block; margin: 0 auto 4px; }
+  .nav .item.active { background: var(--success-bg); color: var(--brand); font-weight: 500; width: 74px; }
+  .nav .item.active { width: 75px; }
+  .home { position: absolute; bottom: 6px; left: 127px; width: 134px; height: 5px; border-radius: 3px; background: var(--text-primary); }
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <div class="status">
+    <span class="time">9:41</span>
+    <div class="icons" aria-hidden="true">
+      <svg width="20" height="12" viewBox="0 0 20 12" fill="#12231f"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+      <svg width="18" height="13" viewBox="0 0 18 13" fill="none" stroke="#12231f" stroke-width="2" stroke-linecap="round"><path d="M1.5 4.5a11 11 0 0 1 15 0"/><path d="M4.2 7.4a7 7 0 0 1 9.6 0"/><circle cx="9" cy="10.6" r="1.2" fill="#12231f" stroke="none"/></svg>
+      <svg width="28" height="14" viewBox="0 0 28 14"><rect x="0.7" y="0.7" width="23" height="12" rx="3.5" fill="none" stroke="#12231f" stroke-opacity=".4"/><rect x="2.2" y="2.2" width="20" height="9" rx="2.2" fill="#12231f"/><rect x="25" y="4.5" width="2" height="5" rx="1" fill="#12231f" fill-opacity=".4"/></svg>
+    </div>
+  </div>
+
+  <header class="header">
+    <button class="back" aria-label="Back">
+      <svg width="10" height="18" viewBox="0 0 12 20" fill="none" stroke="#12231f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2 10l8 8"/></svg>
+    </button>
+    <h1>Notifications</h1>
+    <button class="mark-all">Mark all read</button>
+  </header>
+
+  <div class="chips">
+    <button class="chip active">All</button>
+    <button class="chip">Unread</button>
+    <button class="chip">Mentions</button>
+    <button class="chip">Resolved</button>
+  </div>
+
+  <main class="list">
+    <div class="section" style="margin-top:2px">Today</div>
+
+    <div class="card new" style="margin-top:9px">
+      <span class="ico success"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0b6b5e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="m8 12.2 2.7 2.7L16 9.5"/></svg></span>
+      <div class="row"><h2>Your report was verified</h2><span class="meta">2h ago<i class="dot"></i></span></div>
+      <p>3 community members verified your algal bloom report at Hussain Sagar.</p>
+    </div>
+
+    <div class="card new">
+      <span class="ico info"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1e6f8f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v5.5"/><circle cx="12" cy="16.3" r=".6" fill="#1e6f8f"/></svg></span>
+      <div class="row"><h2>Water quality update for Hussain Sagar</h2><span class="meta">5h ago<i class="dot"></i></span></div>
+      <p>Dissolved oxygen levels dropped below 4.0 mg/L this morning.</p>
+    </div>
+
+    <div class="card">
+      <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#53635f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="m9 15 2 2 4-4"/></svg></span>
+      <div class="row"><h2>New community event near you</h2><span class="meta">Yesterday</span></div>
+      <p>Osman Sagar Shoreline Cleanup Drive is scheduled for Saturday morning.</p>
+    </div>
+
+    <div class="section" style="margin-top:21.5px">Earlier</div>
+
+    <div class="card" style="margin-top:10px">
+      <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#53635f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12.3 2.4 2.4 4.6-4.8"/></svg></span>
+      <div class="row"><h2>Report status changed to Resolved</h2><span class="meta">3 days ago</span></div>
+      <p>Your garbage accumulation ticket BR-910 has been closed by local municipality.</p>
+    </div>
+
+    <div class="card">
+      <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#53635f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M15.5 4.7a3.5 3.5 0 0 1 0 6.6M18 14.3c2.2.8 3.5 2.7 3.5 5.7"/></svg></span>
+      <div class="row"><h2>Community verified a report</h2><span class="meta">1 week ago</span></div>
+      <p>[unreadable]</p>
+    </div>
+  </main>
+
+  <nav class="nav" aria-label="Main">
+    <a class="item" style="left:7px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#53635f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>Discover</a>
+    <a class="item" style="left:82px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#53635f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V3.5M5 4.5c4-2 6 2 10 0 1.6-.8 3-.8 4 0v9c-1-.8-2.400-.8-4 0-4 2-6-2-10 0"/></svg>Report</a>
+    <a class="item active" style="left:157px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0b6b5e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="19" height="19" rx="3" fill="#0b6b5e" stroke="none"/><path d="M5 12h3l2-4 3.500 8 2-4H19" stroke="#dcf3ea"/></svg>Activity</a>
+    <a class="item" style="left:232px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#53635f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6"/><path d="M15.500 4.700a3.500 3.500 0 0 1 0 6.600M18 14.300c2.200.8 3.500 2.700 3.500 5.700"/></svg>Community</a>
+    <a class="item" style="left:306px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#53635f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7.500" r="4.500"/><path d="M3.500 21c0-4.500 3.800-7 8.500-7s8.500 2.500 8.500 7"/></svg>Profile</a>
+    <div class="home"></div>
+  </nav>
+
+</div>
+</body>
+</html>
+
+
+
+
+
+
+
